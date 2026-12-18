@@ -17,6 +17,7 @@ app.use(
     origin: process.env.DOMAIN_FE,
     methods: ["GET", "POST", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true, // Cho phép gửi cookie đi từ backend ra session
   }),
 );
 

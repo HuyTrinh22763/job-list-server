@@ -66,7 +66,7 @@ export const loginPost = async (req: Request, res: Response) => {
     const token = jwt.sign(
       {
         id: existAccount.id,
-        // type: "user"  
+        // type: "user"
       },
       `${process.env.JWT_SECRET}`,
       {
@@ -77,8 +77,8 @@ export const loginPost = async (req: Request, res: Response) => {
     // Lưu trạng thái đăng nhập
     res.cookie("token", token, {
       maxAge: 7 * 24 * 60 * 60 * 1000, // Thời gian hết hạn
-      httpOnly: true, // Thiết lập để cookie chỉ có thể được truy cập bởi máy chủ web.
-      sameSite: "strict", // Nghiêm ngặt, khi fronend và backend cùng tên miền
+      httpOnly: process.env.NODE_ENV == "production", // Nếu web http để là false, nếu https để là true
+      sameSite: "lax", // Chill, cho phép gửi khi frontend và backend có tên miền khác nhau
     });
 
     res.json({
