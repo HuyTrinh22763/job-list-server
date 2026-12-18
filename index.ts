@@ -1,6 +1,21 @@
 import express, { Request, Response } from "express";
+import dotenv from "dotenv";
+dotenv.config();
+import cors from "cors";
+import routes from "./routes/index.route";
+
 const app = express();
 const port = 4000;
+
+// Cấu hình CORS
+app.use(cors({
+  origin: process.env.DOMAIN_FE,
+  methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
+app.use(express.json())
+app.use('/', routes)
 
 app.get("/", (req: Request, res: Response) => {
   res.send("Hello World!");
