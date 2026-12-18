@@ -12,14 +12,16 @@ const port = 4000;
 connectDB();
 
 // Cấu hình CORS
-app.use(cors({
-  origin: process.env.DOMAIN_FE,
-  methods: ['GET', 'POST', 'PATCH', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
+app.use(
+  cors({
+    origin: process.env.DOMAIN_FE,
+    methods: ["GET", "POST", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 
-app.use(express.json())
-app.use('/', routes)
+app.use(express.json());
+app.use("/", routes);
 
 app.get("/", (req: Request, res: Response) => {
   res.send("Hello World!");

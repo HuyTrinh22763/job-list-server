@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import AccountUser from "../models/account-user.model";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
 
 export const registerPost = async (req: Request, res: Response) => {
   try {
@@ -28,6 +30,63 @@ export const registerPost = async (req: Request, res: Response) => {
       message: "Đã tạo tài khoản thành công!",
     });
   } catch (error) {
+    res.json({
+      code: "error",
+      message: "Dữ liệu không hợp lệ!",
+    });
+  }
+};
+
+export const loginPost = async (req: Request, res: Response) => {
+  try {
+    const { email, password } = req.body;
+    // Kiểm tra email có tồn tại trong hệ thống không
+    const existAccount = await AccountUser.findOne({
+      email: email,
+    });
+    if (!existAccount) {
+      res.json({
+        code: "error",
+        message: "Email không tồn tại trong hệ thống!",
+      });
+      return;
+    }
+
+    // Kiểm tra mật khẩu có đúng hay không
+    const isValid = await bcrypt.compare(password, `${existAccount.password}`);
+    if (!isValid) {
+      res.json({
+        code: "error",
+        message: "Mật khẩu không chính xác!",
+      });
+      return;
+    }
+
+    // Tạo token
+    const token = jwt.sign(
+      {
+        id: existAccount.id,
+        // type: "user"  
+      },
+      `${process.env.JWT_SECRET}`,
+      {
+        expiresIn: "7d",
+      },
+    );
+
+    // Lưu trạng thái đăng nhập
+    res.cookie("token", token, {
+      maxAge: 7 * 24 * 60 * 60 * 1000, // Thời gian hết hạn
+      httpOnly: true, // Thiết lập để cookie chỉ có thể được truy cập bởi máy chủ web.
+      sameSite: "strict", // Nghiêm ngặt, khi fronend và backend cùng tên miền
+    });
+
+    res.json({
+      code: "success",
+      message: "Tài khoản đã đăng nhập thành công!",
+    });
+  } catch (error) {
+    console.log(error);
     res.json({
       code: "error",
       message: "Dữ liệu không hợp lệ!",
