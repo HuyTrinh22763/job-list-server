@@ -1,0 +1,62 @@
+import { Request, Response } from "express";
+import jwt from "jsonwebtoken";
+import AccountUser from "../models/account-user.model";
+
+export const check = async (req: Request, res: Response) => {
+  try {
+    const token = req.cookies.token;
+
+    if (!token) {
+      res.json({
+        code: "error",
+        message: "Không lấy được token!",
+      });
+      return;
+    }
+
+    const decoded = jwt.verify(
+      token,
+      `${process.env.JWT_SECRET}`,
+    ) as jwt.JwtPayload;
+    const { id, type } = decoded;
+
+    if (type == "user") {
+      const existAccount = await AccountUser.findOne({
+        _id: id,
+      });
+
+      if (!existAccount) {
+        res.clearCookie("token");
+        res.json({
+          code: "error",
+          message: "Token không hợp lệ!",
+        });
+        return;
+      }
+
+      const info = {
+        type: type,
+        id: existAccount.id,
+        fullName: existAccount.fullName,
+      };
+
+      res.json({
+        code: "success",
+        message: "Thành công!",
+        info: info,
+      });
+    } else {
+      res.json({
+        code: "error",
+        message: "Kiểu tài khoản không hợp lệ!",
+      });
+      return;
+    }
+  } catch (error) {
+    res.clearCookie("token");
+    res.json({
+      code: "error",
+      message: "Token sai định dạng!",
+    });
+  }
+};

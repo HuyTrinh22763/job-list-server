@@ -66,7 +66,7 @@ export const loginPost = async (req: Request, res: Response) => {
     const token = jwt.sign(
       {
         id: existAccount.id,
-        // type: "user"
+        type: "user"
       },
       `${process.env.JWT_SECRET}`,
       {
