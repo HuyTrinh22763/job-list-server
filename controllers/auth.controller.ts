@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import AccountUser from "../models/account-user.model";
+import AccountCompany from "../models/account-company.model";
 
 export const check = async (req: Request, res: Response) => {
   try {
@@ -45,6 +46,31 @@ export const check = async (req: Request, res: Response) => {
         message: "Thành công!",
         info: info,
       });
+    } else if (type == "company") {
+      const existAccount = await AccountCompany.findOne({
+        _id: id,
+      });
+
+      if (!existAccount) {
+        res.clearCookie("token");
+        res.json({
+          code: "error",
+          message: "Token không hợp lệ!",
+        });
+        return;
+      }
+
+      const info = {
+        type: type,
+        id: existAccount.id,
+        fullName: existAccount.companyName,
+      };
+
+      res.json({
+        code: "success",
+        message: "Thành công!",
+        info: info,
+      });
     } else {
       res.json({
         code: "error",
@@ -63,16 +89,16 @@ export const check = async (req: Request, res: Response) => {
 
 export const logout = async (req: Request, res: Response) => {
   try {
-    res.clearCookie("token")
+    res.clearCookie("token");
     res.json({
       code: "success",
-      message: "Đã đăng xuất!"
-    })
+      message: "Đã đăng xuất!",
+    });
   } catch (error) {
-    console.log(error)
+    console.log(error);
     res.json({
-      code: 'error',
-      message: 'Đăng xuất thất bại!'
-    })
+      code: "error",
+      message: "Đăng xuất thất bại!",
+    });
   }
-}
+};
